@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Perfumaria — O Jogo</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- INTRO INTERATIVA -->
+  <section id="tela-intro" class="tela">
+    <div class="intro-topo">
+      <div class="intro-dots" id="intro-dots"></div>
+      <button class="intro-pular" id="intro-pular">Pular →</button>
+    </div>
+    <div id="intro-conteudo"></div>
+    <button class="btn-primario" id="intro-avancar">Avançar</button>
+  </section>
+
+  <!-- HOME -->
+  <section id="tela-home" class="tela ativa">
+    <header class="hero">
+      <h1>🧪 Perfumaria</h1>
+      <p class="sub">O jogo das fragrâncias — 234 perfumes reais, 377 notas</p>
+    </header>
+    <div class="cards">
+      <button class="card" data-modo="adivinhe">
+        <span class="card-emoji">🔍</span>
+        <span class="card-titulo">Adivinhe o Perfume</span>
+        <span class="card-desc">Veja a pirâmide de notas anônima e descubra qual perfume é</span>
+      </button>
+      <button class="card" data-modo="builder">
+        <span class="card-emoji">⚗️</span>
+        <span class="card-titulo">Perfume Builder</span>
+        <span class="card-desc">Monte seu perfume com notas reais e veja com qual ícone ele parece</span>
+      </button>
+      <button class="card" data-modo="notas">
+        <span class="card-emoji">🎯</span>
+        <span class="card-titulo">Adivinhe as Notas</span>
+        <span class="card-desc">Sabe o perfume? Descubra quais notas estão na composição dele</span>
+      </button>
+      <button class="card" data-modo="quiz">
+        <span class="card-emoji">📚</span>
+        <span class="card-titulo">Quiz de Cultura</span>
+        <span class="card-desc">História, moléculas e famílias olfativas — só fatos verificados</span>
+      </button>
+      <button class="card" data-modo="mito">
+        <span class="card-emoji">🃏</span>
+        <span class="card-titulo">Verdade ou Mito</span>
+        <span class="card-desc">Esfregar o pulso fixa? Deslize pelas lendas da perfumaria</span>
+      </button>
+    </div>
+    <div class="acoes-home">
+      <button class="btn-secundario" id="btn-ranking">🏆 Ranking</button>
+      <button class="btn-secundario" id="btn-tutorial">❓ Como jogar</button>
+    </div>
+    <footer class="rodape">Dados factuais de composição · fonte: enciclopédia Fragrantica</footer>
+  </section>
+
+  <!-- CATEGORIAS -->
+  <section id="tela-categorias" class="tela">
+    <nav class="topo">
+      <button class="btn-voltar" data-voltar>←</button>
+      <h2 class="titulo-topo" id="cat-titulo"></h2>
+    </nav>
+    <p class="instrucao">Escolha a categoria — do hall dos mais famosos ao catálogo completo:</p>
+    <div id="cat-lista" class="cards"></div>
+  </section>
+
+  <!-- RANKING -->
+  <section id="tela-ranking" class="tela">
+    <nav class="topo">
+      <button class="btn-voltar" data-voltar>←</button>
+      <h2 class="titulo-topo">🏆 Ranking</h2>
+    </nav>
+    <div id="rk-filtros" class="notas-grid"></div>
+    <div id="rk-lista"></div>
+  </section>
+
+  <!-- ADIVINHE O PERFUME -->
+  <section id="tela-adivinhe" class="tela">
+    <nav class="topo">
+      <button class="btn-voltar" data-voltar>←</button>
+      <div class="placar">
+        <span id="adv-rodada">1/10</span>
+        <span id="adv-pontos">0 pts</span>
+        <span id="adv-streak" class="streak"></span>
+      </div>
+    </nav>
+    <div id="adv-conteudo">
+      <h2 class="pergunta">Que perfume é esse?</h2>
+      <div id="adv-acordes" class="acordes"></div>
+      <div id="adv-piramide" class="piramide"></div>
+      <div id="adv-opcoes" class="opcoes"></div>
+      <div id="adv-feedback" class="feedback"></div>
+    </div>
+    <div id="adv-fim" class="fim oculto">
+      <h2>Fim de jogo!</h2>
+      <p id="adv-resultado-final"></p>
+      <input id="adv-nome" class="campo-nome" maxlength="20" placeholder="Seu nome">
+      <button class="btn-primario" id="adv-salvar">🏆 Salvar no ranking</button>
+      <button class="btn-primario" id="adv-reiniciar">Jogar de novo</button>
+      <button class="btn-secundario" data-voltar>Menu</button>
+    </div>
+  </section>
+
+  <!-- PERFUME BUILDER -->
+  <section id="tela-builder" class="tela">
+    <nav class="topo">
+      <button class="btn-voltar" data-voltar>←</button>
+      <h2 class="titulo-topo">⚗️ Seu perfume</h2>
+    </nav>
+    <div id="bld-etapas">
+      <p class="instrucao">Escolha de 1 a 5 notas por camada. As notas de topo evaporam em minutos; as de base duram horas.</p>
+      <div class="camada" data-nivel="Notas de Topo">
+        <h3>☀️ Topo <small>(primeira impressão, 15–30 min)</small></h3>
+        <div class="selecionadas"></div>
+        <div class="pool"></div>
+      </div>
+      <div class="camada" data-nivel="Notas de Coração">
+        <h3>❤️ Coração <small>(o caráter, 2–4 h)</small></h3>
+        <div class="selecionadas"></div>
+        <div class="pool"></div>
+      </div>
+      <div class="camada" data-nivel="Notas de Base">
+        <h3>🌙 Base <small>(a fixação, 6–12 h+)</small></h3>
+        <div class="selecionadas"></div>
+        <div class="pool"></div>
+      </div>
+      <button class="btn-primario" id="bld-criar" disabled>Criar meu perfume</button>
+    </div>
+    <div id="bld-resultado" class="fim oculto">
+      <h2 id="bld-nome-perfume"></h2>
+      <p id="bld-familia"></p>
+      <div id="bld-parecidos"></div>
+      <button class="btn-primario" id="bld-refazer">Criar outro</button>
+      <button class="btn-secundario" data-voltar>Menu</button>
+    </div>
+  </section>
+
+  <!-- ADIVINHE AS NOTAS -->
+  <section id="tela-notas" class="tela">
+    <nav class="topo">
+      <button class="btn-voltar" data-voltar>←</button>
+      <div class="placar">
+        <span id="not-rodada">1/8</span>
+        <span id="not-pontos">0 pts</span>
+        <span id="not-streak" class="streak"></span>
+      </div>
+    </nav>
+    <div id="not-conteudo">
+      <h2 class="pergunta" id="not-perfume"></h2>
+      <p class="instrucao">Toque nas <strong>4 notas</strong> que fazem parte da composição:</p>
+      <div id="not-chips" class="notas-grid"></div>
+      <button class="btn-primario" id="not-confirmar" disabled>Confirmar</button>
+      <div id="not-feedback" class="feedback"></div>
+    </div>
+    <div id="not-fim" class="fim oculto">
+      <h2>Fim de jogo!</h2>
+      <p id="not-resultado-final"></p>
+      <input id="not-nome" class="campo-nome" maxlength="20" placeholder="Seu nome">
+      <button class="btn-primario" id="not-salvar">🏆 Salvar no ranking</button>
+      <button class="btn-primario" id="not-reiniciar">Jogar de novo</button>
+      <button class="btn-secundario" data-voltar>Menu</button>
+    </div>
+  </section>
+
+  <!-- VERDADE OU MITO -->
+  <section id="tela-mito" class="tela">
+    <nav class="topo">
+      <button class="btn-voltar" data-voltar>←</button>
+      <div class="placar">
+        <span id="vm-rodada">1/10</span>
+        <span id="vm-pontos">0 pts</span>
+        <span id="vm-streak" class="streak"></span>
+      </div>
+    </nav>
+    <div id="vm-conteudo">
+      <h2 class="pergunta">🃏 Verdade ou Mito?</h2>
+      <div class="vm-palco">
+        <div id="vm-carta" class="vm-carta"></div>
+      </div>
+      <div class="vm-botoes">
+        <button class="vm-btn vm-mito" id="vm-btn-mito">❌ Mito</button>
+        <button class="vm-btn vm-verdade" id="vm-btn-verdade">✅ Verdade</button>
+      </div>
+      <p class="instrucao vm-dica">Toque no botão ou deslize a carta: ← mito · verdade →</p>
+      <div id="vm-feedback" class="feedback"></div>
+    </div>
+    <div id="vm-fim" class="fim oculto">
+      <h2>Fim de jogo!</h2>
+      <p id="vm-resultado-final"></p>
+      <input id="vm-nome" class="campo-nome" maxlength="20" placeholder="Seu nome">
+      <button class="btn-primario" id="vm-salvar">🏆 Salvar no ranking</button>
+      <button class="btn-primario" id="vm-reiniciar">Jogar de novo</button>
+      <button class="btn-secundario" data-voltar>Menu</button>
+    </div>
+  </section>
+
+  <!-- QUIZ DE CULTURA -->
+  <section id="tela-quiz" class="tela">
+    <nav class="topo">
+      <button class="btn-voltar" data-voltar>←</button>
+      <div class="placar">
+        <span id="qz-rodada">1/10</span>
+        <span id="qz-pontos">0 pts</span>
+        <span id="qz-streak" class="streak"></span>
+      </div>
+    </nav>
+    <div id="qz-conteudo">
+      <h2 class="pergunta" id="qz-pergunta"></h2>
+      <div id="qz-opcoes" class="opcoes"></div>
+      <div id="qz-feedback" class="feedback"></div>
+    </div>
+    <div id="qz-fim" class="fim oculto">
+      <h2>Fim de jogo!</h2>
+      <p id="qz-resultado-final"></p>
+      <input id="qz-nome" class="campo-nome" maxlength="20" placeholder="Seu nome">
+      <button class="btn-primario" id="qz-salvar">🏆 Salvar no ranking</button>
+      <button class="btn-primario" id="qz-reiniciar">Jogar de novo</button>
+      <button class="btn-secundario" data-voltar>Menu</button>
+    </div>
+  </section>
+
+</div>
+<script src="js/app.js"></script>
+</body>
+</html>
