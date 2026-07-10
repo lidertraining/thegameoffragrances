@@ -556,30 +556,73 @@ function notFim() {
   prepararSalvar('not', 'notas', not.pontos, caps.notas);
 }
 
+/* ============ FEEDBACK COM "SAIBA MAIS" + BOTÃO PRÓXIMA ============ */
+
+function feedbackComProxima(fbEl, html, extra, ultima, onNext) {
+  let conteudo = html;
+  if (extra) conteudo += `<details class="saiba-mais"><summary>💡 Saiba mais</summary><p>${extra}</p></details>`;
+  fbEl.innerHTML = conteudo;
+  const btn = document.createElement('button');
+  btn.className = 'btn-primario btn-proxima';
+  btn.textContent = ultima ? 'Ver resultado 🏁' : 'Próxima ➜';
+  btn.addEventListener('click', onNext, { once: true });
+  fbEl.appendChild(btn);
+}
+
+function extraDePerfume(p) {
+  const partes = [];
+  if (p.ano) partes.push(`${p.nome}, da casa ${p.marca}, chegou ao mercado em ${p.ano}.`);
+  else partes.push(`${p.nome} é uma criação da casa ${p.marca}.`);
+  if (p.perfumistas && p.perfumistas.length) partes.push(`A fórmula é assinada por ${p.perfumistas.join(' e ')}.`);
+  const acs = (p.acordes || []).slice(0, 4).map(x => x.a);
+  if (acs.length) partes.push(`O caráter dele vem dos acordes de ${acs.join(', ')} — é essa combinação que define a "cara" do perfume.`);
+  return partes.join(' ');
+}
+
 /* ============ QUIZ DE CULTURA ============ */
 /* Banco de perguntas: fatos verificados em research/2026-07-10/fundamentos-perfumaria.md (fontes lá) */
 
 const QUIZ_BANCO = [
-  { q: 'Quanto tempo duram as notas de topo de um perfume?', ops: ['15–30 minutos', '2–4 horas', '6–12 horas', 'Mais de 24 horas'], certa: 0, det: 'São as moléculas mais leves — a primeira impressão do perfume.' },
-  { q: 'As notas de coração de um perfume duram tipicamente…', ops: ['5 minutos', '2–4 horas', '12–16 horas', '30 segundos'], certa: 1, det: 'Elas emergem 20–40 min após a aplicação e formam o caráter do perfume.' },
-  { q: 'Quem criou a Fragrance Wheel (roda das fragrâncias), em 1992?', ops: ['Michael Edwards', 'Ernest Beaux', 'Jacques Guerlain', 'Alberto Morillas'], certa: 0, det: 'O taxonomista Michael Edwards já classificou mais de 60.000 fragrâncias.' },
-  { q: 'Em 2021, o termo "Oriental" da Fragrance Wheel foi substituído por…', ops: ['Amber (Âmbar)', 'Spicy', 'Gourmand', 'Exotic'], certa: 0, det: 'A mudança foi feita pelo próprio Michael Edwards.' },
-  { q: 'Quantas famílias principais tem a Fragrance Wheel?', ops: ['4', '7', '12', '20'], certa: 0, det: 'Floral, Amber, Woods e Fresh — divididas em 14 subfamílias.' },
-  { q: 'Qual formato tem a MAIOR concentração de óleo perfumado?', ops: ['Parfum / Extrait', 'Eau de Toilette', 'Eau de Cologne', 'Eau Fraîche'], certa: 0, det: 'Extrait: 20–40% de óleo. Eau Fraîche fica em 1–3%.' },
-  { q: 'Um Eau de Toilette (EDT) tem tipicamente…', ops: ['5–15% de óleo', '30–40% de óleo', '1% de óleo', '50% de óleo'], certa: 0, det: 'Por isso dura menos que um Eau de Parfum (15–20%).' },
-  { q: 'A molécula Hedione (Firmenich, 1962) tem cheiro de…', ops: ['Jasmim leve e transparente', 'Couro queimado', 'Melancia', 'Pinho'], certa: 0, det: 'Foi sintetizada pelo químico Edouard Demole.' },
-  { q: 'A molécula Calone (1966) trouxe à perfumaria a faceta…', ops: ['Marinha / ozônica', 'Amadeirada', 'Atalcada', 'Couro'], certa: 0, det: 'Lembra brisa do mar e melancia — base dos perfumes aquáticos dos anos 90.' },
-  { q: 'O Ambroxan foi criado para substituir qual material raro?', ops: ['Âmbar-gris (do cachalote)', 'Almíscar de veado', 'Sândalo indiano', 'Oud selvagem'], certa: 0, det: 'Sintetizado pela Firmenich nos anos 1950.' },
-  { q: 'A Eau de Cologne original (1709) foi criada por…', ops: ['Johann Maria Farina', 'François Coty', 'Coco Chanel', 'Jean-Paul Guerlain'], certa: 0, det: 'Em Colônia, Alemanha — a fábrica de perfume mais antiga do mundo ainda ativa.' },
-  { q: 'Fougère Royale (1882) entrou pra história como o primeiro perfume a usar…', ops: ['Cumarina sintética', 'Rosa natural', 'Álcool', 'Baunilha'], certa: 0, det: 'De Paul Parquet (Houbigant) — nasceu a perfumaria moderna e a família fougère.' },
-  { q: 'Chanel N°5 (1921) ficou famoso por destacar quais moléculas?', ops: ['Aldeídos', 'Terpenos', 'Ésteres de frutas', 'Fenóis'], certa: 0, det: 'Criação de Ernest Beaux para Gabrielle Chanel.' },
-  { q: 'O Kyphi, do Egito Antigo (~2400 a.C.), era…', ops: ['Um incenso composto dos templos', 'Um óleo de banho romano', 'Um perfume alcoólico', 'Uma vela perfumada'], certa: 0, det: 'Com olíbano, mirra, vinho, mel e zimbro — citado nos Textos das Pirâmides.' },
-  { q: 'A Hungary Water (~1370) foi o primeiro…', ops: ['Perfume alcoólico europeu', 'Perfume em spray', 'Perfume unissex', 'Perfume sintético'], certa: 0, det: 'Alecrim destilado em álcool, atribuída à rainha Elisabeth da Hungria.' },
-  { q: 'O que é a IFRA?', ops: ['Órgão de autorregulação da indústria de fragrâncias', 'Uma marca de nicho francesa', 'Um festival de perfumaria', 'Um tipo de concentração'], certa: 0, det: 'Publica os IFRA Standards, que restringem ingredientes com risco comprovado.' },
-  { q: 'O musgo de carvalho (oakmoss) foi restringido pela IFRA por causa de…', ops: ['Atranol e cloroatranol (alergias)', 'Cheiro forte demais', 'Extinção da planta', 'Preço alto'], certa: 0, det: 'Restrição severa (<100 ppm), não banimento — forçou a reformulação dos clássicos chipre.' },
-  { q: 'Na perfumaria, um "acorde" é…', ops: ['Uma mistura que cria impressão única e indivisível', 'Uma nota isolada', 'O frasco do perfume', 'A fixação na pele'], certa: 0, det: '"Mais que a soma das partes" — perfumistas partem de 3–5 materiais por acorde.' },
-  { q: 'A molécula Iso E Super tem cheiro de…', ops: ['Madeira aveludada', 'Limão siciliano', 'Chocolate', 'Rosa búlgara'], certa: 0, det: 'Uma madeira "que preenche espaço" — presente em boa parte dos perfumes modernos.' },
-  { q: 'Notas de base de um Eau de Parfum duram na pele cerca de…', ops: ['6–12+ horas', '15 minutos', '1 hora', '2 minutos'], certa: 0, det: 'São as moléculas maiores, de evaporação lenta — a fixação do perfume.' },
+  { q: 'Quanto tempo duram as notas de topo de um perfume?', ops: ['15–30 minutos', '2–4 horas', '6–12 horas', 'Mais de 24 horas'], certa: 0, det: 'São as moléculas mais leves — a primeira impressão do perfume.',
+    extra: 'As notas de topo são moléculas pequenas e voláteis, como cítricos (limão, bergamota) e ervas aromáticas. Elas existem justamente pra causar a primeira impressão — perfumista chama essa fase de "abertura". Por isso nunca julgue um perfume nos primeiros minutos na loja: espere pelo menos meia hora pra conhecer o coração e a base, que são o que vai morar com você o dia todo.' },
+  { q: 'As notas de coração de um perfume duram tipicamente…', ops: ['5 minutos', '2–4 horas', '12–16 horas', '30 segundos'], certa: 1, det: 'Elas emergem 20–40 min após a aplicação e formam o caráter do perfume.',
+    extra: 'O coração é considerado a "alma" do perfume — geralmente flores, especiarias e frutas. É a fase que mais tempo passa com você em situações sociais, então é ela que as pessoas vão associar à sua presença. Perfumistas constroem o coração pra fazer a ponte perfeita entre a abertura brilhante e a base profunda.' },
+  { q: 'Quem criou a Fragrance Wheel (roda das fragrâncias), em 1992?', ops: ['Michael Edwards', 'Ernest Beaux', 'Jacques Guerlain', 'Alberto Morillas'], certa: 0, det: 'O taxonomista Michael Edwards já classificou mais de 60.000 fragrâncias.',
+    extra: 'Edwards é australiano e publica desde 1984 o guia "Fragrances of the World", a maior base de classificação de perfumes do planeta. A roda organiza as famílias em círculo, mostrando quais são vizinhas e combinam entre si — ferramenta usada até hoje por vendedores e perfumistas pra recomendar perfumes parecidos com o que você já ama.' },
+  { q: 'Em 2021, o termo "Oriental" da Fragrance Wheel foi substituído por…', ops: ['Amber (Âmbar)', 'Spicy', 'Gourmand', 'Exotic'], certa: 0, det: 'A mudança foi feita pelo próprio Michael Edwards.',
+    extra: 'O termo "Oriental" era usado desde o século XIX pra descrever perfumes quentes de baunilha, resinas e especiarias, mas carregava estereótipos sobre o Oriente. Edwards trocou por "Amber", nome do acorde característico da família. Grandes marcas e sites como a Fragrantica adotaram a mudança nos anos seguintes.' },
+  { q: 'Quantas famílias principais tem a Fragrance Wheel?', ops: ['4', '7', '12', '20'], certa: 0, det: 'Floral, Amber, Woods e Fresh — divididas em 14 subfamílias.',
+    extra: 'As quatro famílias se subdividem em 14 subfamílias, como floral frutado, amadeirado seco e cítrico aromático. Perfumes que ficam na fronteira entre duas famílias herdam características das duas — é por isso que dois "florais" podem cheirar completamente diferentes. Descobrir sua família favorita é o atalho pra nunca mais errar uma compra às cegas.' },
+  { q: 'Qual formato tem a MAIOR concentração de óleo perfumado?', ops: ['Parfum / Extrait', 'Eau de Toilette', 'Eau de Cologne', 'Eau Fraîche'], certa: 0, det: 'Extrait: 20–40% de óleo. Eau Fraîche fica em 1–3%.',
+    extra: 'Quanto mais óleo, menos álcool: o extrait é mais denso, projeta mais perto do corpo e dura muito mais na pele. É também por isso que extraits vêm em frascos menores e custam mais caro — você está pagando literalmente por mais "suco" concentrado e menos diluição.' },
+  { q: 'Um Eau de Toilette (EDT) tem tipicamente…', ops: ['5–15% de óleo', '30–40% de óleo', '1% de óleo', '50% de óleo'], certa: 0, det: 'Por isso dura menos que um Eau de Parfum (15–20%).',
+    extra: 'A sigla importa na hora da compra: o mesmo perfume em EDT e EDP pode ter fórmulas diferentes, não só concentrações. Muitas casas reforçam a base no EDP e deixam o EDT mais leve e cítrico — Dior Homme e Bleu de Chanel são exemplos famosos em que cada versão é quase um perfume diferente.' },
+  { q: 'A molécula Hedione (Firmenich, 1962) tem cheiro de…', ops: ['Jasmim leve e transparente', 'Couro queimado', 'Melancia', 'Pinho'], certa: 0, det: 'Foi sintetizada pelo químico Edouard Demole.',
+    extra: 'Hedione vem de "hedone", prazer em grego. Sozinha ela quase não cheira — funciona como "luz" que abre e expande os outros ingredientes da fórmula. O primeiro grande uso foi no Eau Sauvage da Dior (1966), e estudos de neurociência mostraram que ela ativa regiões do cérebro ligadas à atração.' },
+  { q: 'A molécula Calone (1966) trouxe à perfumaria a faceta…', ops: ['Marinha / ozônica', 'Amadeirada', 'Atalcada', 'Couro'], certa: 0, det: 'Lembra brisa do mar e melancia — base dos perfumes aquáticos dos anos 90.',
+    extra: 'A Calone foi descoberta pela Pfizer (sim, a farmacêutica!) e ficou engavetada por 20 anos. Explodiu com Aramis New West (1988) e L\'Eau d\'Issey (1992), definindo o cheiro "limpo e aquático" da década de 90. Até hoje é o atalho olfativo que os perfumistas usam pra dizer "brisa do mar".' },
+  { q: 'O Ambroxan foi criado para substituir qual material raro?', ops: ['Âmbar-gris (do cachalote)', 'Almíscar de veado', 'Sândalo indiano', 'Oud selvagem'], certa: 0, det: 'Sintetizado pela Firmenich nos anos 1950.',
+    extra: 'O âmbar-gris de verdade é raríssimo e caro, então a Firmenich isolou em laboratório a molécula responsável pelo cheiro. O Ambroxan é quente, mineral e levemente salgado — e virou protagonista da perfumaria moderna: é praticamente o esqueleto inteiro do Molecule 02 e peça-chave do Sauvage da Dior.' },
+  { q: 'A Eau de Cologne original (1709) foi criada por…', ops: ['Johann Maria Farina', 'François Coty', 'Coco Chanel', 'Jean-Paul Guerlain'], certa: 0, det: 'Em Colônia, Alemanha — a fábrica de perfume mais antiga do mundo ainda ativa.',
+    extra: 'Farina, um italiano vivendo em Colônia, descreveu sua criação como "uma manhã de primavera na Itália depois da chuva". A água de Colônia virou febre nas cortes europeias — Napoleão gastava litros por mês. O nome da cidade acabou virando sinônimo de categoria: toda "colônia" leve de hoje descende dela.' },
+  { q: 'Fougère Royale (1882) entrou pra história como o primeiro perfume a usar…', ops: ['Cumarina sintética', 'Rosa natural', 'Álcool', 'Baunilha'], certa: 0, det: 'De Paul Parquet (Houbigant) — nasceu a perfumaria moderna e a família fougère.',
+    extra: 'Fougère significa "samambaia" em francês — uma planta que não tem cheiro! Paul Parquet imaginou como ela cheiraria se tivesse: lavanda, musgo de carvalho e a cumarina sintética (cheiro de feno recém-cortado). A fórmula fez tanto sucesso que a família fougère domina a perfumaria masculina até hoje.' },
+  { q: 'Chanel N°5 (1921) ficou famoso por destacar quais moléculas?', ops: ['Aldeídos', 'Terpenos', 'Ésteres de frutas', 'Fenóis'], certa: 0, det: 'Criação de Ernest Beaux para Gabrielle Chanel.',
+    extra: 'A lenda diz que um assistente de Ernest Beaux superdosou os aldeídos por acidente, criando aquele brilho "champagne" inédito. Gabrielle escolheu a quinta amostra apresentada — daí o nome N°5. Foi o primeiro grande perfume a celebrar um cheiro abstrato, que não tenta imitar nenhuma flor específica.' },
+  { q: 'O Kyphi, do Egito Antigo (~2400 a.C.), era…', ops: ['Um incenso composto dos templos', 'Um óleo de banho romano', 'Um perfume alcoólico', 'Uma vela perfumada'], certa: 0, det: 'Com olíbano, mirra, vinho, mel e zimbro — citado nos Textos das Pirâmides.',
+    extra: 'O Kyphi era queimado ao pôr do sol nos templos como oferenda ao deus Rá. Aliás, "perfume" vem do latim "per fumum" — "através da fumaça" — porque os primeiros perfumes da humanidade eram exatamente isso: incenso. Receitas de Kyphi sobreviveram gravadas nas paredes dos templos de Edfu e Philae.' },
+  { q: 'A Hungary Water (~1370) foi o primeiro…', ops: ['Perfume alcoólico europeu', 'Perfume em spray', 'Perfume unissex', 'Perfume sintético'], certa: 0, det: 'Alecrim destilado em álcool, atribuída à rainha Elisabeth da Hungria.',
+    extra: 'Antes dela, os perfumes europeus eram à base de óleo ou vinagre, como na Antiguidade. Dissolver aromas em álcool mudou tudo: mais frescor, mais projeção e conservação. A lenda diz que a rainha, já com 70 anos, teria recebido um pedido de casamento graças à água milagrosa — puro marketing medieval, mas funcionou por séculos.' },
+  { q: 'O que é a IFRA?', ops: ['Órgão de autorregulação da indústria de fragrâncias', 'Uma marca de nicho francesa', 'Um festival de perfumaria', 'Um tipo de concentração'], certa: 0, det: 'Publica os IFRA Standards, que restringem ingredientes com risco comprovado.',
+    extra: 'Fundada em 1973, a IFRA se apoia em testes científicos de um painel independente (RIFM) e publica padrões que limitam ou banem substâncias que causam alergia ou fototoxicidade. Praticamente toda a indústria segue essas regras — é por isso que perfumes clássicos são reformulados de tempos em tempos e "não cheiram como antigamente".' },
+  { q: 'O musgo de carvalho (oakmoss) foi restringido pela IFRA por causa de…', ops: ['Atranol e cloroatranol (alergias)', 'Cheiro forte demais', 'Extinção da planta', 'Preço alto'], certa: 0, det: 'Restrição severa (<100 ppm), não banimento — forçou a reformulação dos clássicos chipre.',
+    extra: 'O oakmoss é um líquen que dá a assinatura terrosa e úmida dos chipres clássicos, como o Mitsouko da Guerlain. Quando a IFRA restringiu o atranol, as casas correram pra versões purificadas do musgo e substitutos sintéticos. Colecionadores caçam frascos "vintage" justamente pra sentir as fórmulas originais.' },
+  { q: 'Na perfumaria, um "acorde" é…', ops: ['Uma mistura que cria impressão única e indivisível', 'Uma nota isolada', 'O frasco do perfume', 'A fixação na pele'], certa: 0, det: '"Mais que a soma das partes" — perfumistas partem de 3–5 materiais por acorde.',
+    extra: 'O termo vem da música: assim como dó-mi-sol soam como um som só, os materiais de um acorde se fundem num cheiro novo, impossível de separar de nariz. Exemplos clássicos: o acorde chipre (bergamota + musgo + labdanum) e o gourmand (baunilha + açúcar queimado). Criar acordes é o coração do ofício do perfumista.' },
+  { q: 'A molécula Iso E Super tem cheiro de…', ops: ['Madeira aveludada', 'Limão siciliano', 'Chocolate', 'Rosa búlgara'], certa: 0, det: 'Uma madeira "que preenche espaço" — presente em boa parte dos perfumes modernos.',
+    extra: 'Criada em 1973 pela IFF, é tão suave que algumas pessoas mal a percebem — mas dá volume e um aveludado que gruda na pele por horas. O Molecule 01 da Escentric Molecules é literalmente só Iso E Super diluída, e virou cult. Estima-se que ela esteja em mais da metade dos perfumes lançados hoje.' },
+  { q: 'Notas de base de um Eau de Parfum duram na pele cerca de…', ops: ['6–12+ horas', '15 minutos', '1 hora', '2 minutos'], certa: 0, det: 'São as moléculas maiores, de evaporação lenta — a fixação do perfume.',
+    extra: 'A base é feita de moléculas pesadas: madeiras, resinas, almíscares e baunilha. É o que sobra na sua blusa no dia seguinte — os perfumistas chamam de "drydown". Dizem no meio que é a base que faz você recomprar um perfume, porque é ela que a memória afetiva guarda.' },
 ];
 
 const qz = { rodada: 0, pontos: 0, streak: 0, perguntas: [], atual: null, total: 10 };
@@ -595,7 +638,7 @@ function qzPerguntaDinamica(tipo, usadosIds) {
       estado.perfumes.flatMap(p => p.perfumistas).filter(n => !alvo.perfumistas.includes(n))
     )]).slice(0, 3);
     const ops = embaralhar([alvo.perfumistas[0], ...outros]);
-    return { q: `Quem é o perfumista (nariz) de ${alvo.marca} — ${alvo.nome}?`, ops, certa: ops.indexOf(alvo.perfumistas[0]), det: `Lançado em ${alvo.ano || '?'}.` };
+    return { q: `Quem é o perfumista (nariz) de ${alvo.marca} — ${alvo.nome}?`, ops, certa: ops.indexOf(alvo.perfumistas[0]), det: `Lançado em ${alvo.ano || '?'}.`, extra: extraDePerfume(alvo) };
   }
   if (tipo === 'ano') {
     const com = pool.filter(p => p.ano);
@@ -609,7 +652,7 @@ function qzPerguntaDinamica(tipo, usadosIds) {
       if (a <= new Date().getFullYear()) anos.add(a);
     }
     const ops = embaralhar([...anos].map(String));
-    return { q: `Em que ano foi lançado ${alvo.marca} — ${alvo.nome}?`, ops, certa: ops.indexOf(String(alvo.ano)), det: alvo.perfumistas.length ? `Nariz: ${alvo.perfumistas.join(', ')}.` : '' };
+    return { q: `Em que ano foi lançado ${alvo.marca} — ${alvo.nome}?`, ops, certa: ops.indexOf(String(alvo.ano)), det: alvo.perfumistas.length ? `Nariz: ${alvo.perfumistas.join(', ')}.` : '', extra: extraDePerfume(alvo) };
   }
   // tipo === 'acorde'
   const com = pool.filter(p => (p.acordes || []).length >= 1);
@@ -621,7 +664,7 @@ function qzPerguntaDinamica(tipo, usadosIds) {
   const nomesDo = alvo.acordes.map(x => x.a);
   const outros = embaralhar(todosAcordes.filter(a => !nomesDo.includes(a))).slice(0, 3);
   const ops = embaralhar([forte, ...outros]);
-  return { q: `Qual é o acorde MAIS FORTE de ${alvo.marca} — ${alvo.nome}?`, ops, certa: ops.indexOf(forte), det: `Acordes principais: ${nomesDo.slice(0, 3).join(', ')}.` };
+  return { q: `Qual é o acorde MAIS FORTE de ${alvo.marca} — ${alvo.nome}?`, ops, certa: ops.indexOf(forte), det: `Acordes principais: ${nomesDo.slice(0, 3).join(', ')}.`, extra: extraDePerfume(alvo) };
 }
 
 function qzIniciar() {
@@ -672,17 +715,18 @@ function qzResponder(btn, i) {
   if (!certo) btn.classList.add('errada');
 
   const fb = document.getElementById('qz-feedback');
+  let html;
   if (certo) {
     qz.streak++;
     const ganho = 100 + (qz.streak - 1) * 25;
     qz.pontos += ganho;
-    fb.innerHTML = `✅ +${ganho} pts!<span class="detalhe">${qz.atual.det || ''}</span>`;
+    html = `✅ +${ganho} pts!<span class="detalhe">${qz.atual.det || ''}</span>`;
   } else {
     qz.streak = 0;
-    fb.innerHTML = `❌ Resposta: ${qz.atual.ops[qz.atual.certa]}<span class="detalhe">${qz.atual.det || ''}</span>`;
+    html = `❌ Resposta certa: ${qz.atual.ops[qz.atual.certa]}<span class="detalhe">${qz.atual.det || ''}</span>`;
   }
   document.getElementById('qz-pontos').textContent = `${qz.pontos} pts`;
-  setTimeout(qzNovaRodada, 2400);
+  feedbackComProxima(fb, html, qz.atual.extra, qz.rodada >= qz.total, qzNovaRodada);
 }
 
 function qzFim() {
@@ -698,27 +742,48 @@ function qzFim() {
 /* Afirmações com base em consenso de perfumaria (química de evaporação, IFRA, história) */
 
 const MITO_BANCO = [
-  { t: 'Esfregar um pulso no outro depois de borrifar ajuda o perfume a fixar.', v: false, det: 'A fricção esquenta a pele e acelera a evaporação das notas de topo. Borrifou? Deixa secar sozinho, confia. 🙌' },
-  { t: 'Guardar o perfume no banheiro é uma boa ideia.', v: false, det: 'Calor + vapor + luz = perfume morrendo antes da hora. O lugar dele é na caixinha, num canto fresco e escuro.' },
-  { t: 'Aplicar nos pontos de pulsação (pescoço, pulsos) ajuda a projetar o cheiro.', v: true, det: 'O calor da pele nesses pontos empurra as moléculas pro ar. Física a favor do seu cheiro. 🔥' },
-  { t: 'Parfum (extrait) tem mais óleo perfumado que um Eau de Toilette.', v: true, det: 'Extrait: ~20–40% de concentração. EDP: 15–20%. EDT: 5–15%. Por isso dura (e custa) mais.' },
-  { t: 'Perfume nunca estraga.', v: false, det: 'Oxida sim: o topo azeda e o líquido escurece — em geral depois de 3 a 5 anos mal guardado.' },
-  { t: 'O mesmo perfume pode cheirar diferente em cada pessoa.', v: true, det: 'pH, oleosidade, temperatura da pele e até dieta mudam a química. Perfume é dueto: metade é você. 🎭' },
-  { t: 'Pele hidratada segura o perfume por mais tempo.', v: true, det: 'Pele seca é tobogã de molécula. Hidratante sem cheiro antes de borrifar é o hack mais barato que existe.' },
-  { t: 'Quanto mais caro o perfume, melhor a fixação.', v: false, det: 'Preço paga marca, frasco e marketing. Fixação depende de concentração e composição — tem baratinho que dura o dia.' },
-  { t: 'O oud vem de uma madeira infectada por fungo.', v: true, det: 'A árvore Aquilaria produz a resina perfumada justamente pra se defender da infecção. Ouro líquido literal. 🪵' },
-  { t: 'O âmbar-gris dos perfumes clássicos vem de baleia.', v: true, det: 'É uma secreção do intestino do cachalote que boia no mar por anos até virar ouro da perfumaria. Chique, né? 🐋' },
-  { t: 'As notas de topo são as que duram mais na pele.', v: false, det: 'É o contrário: são as primeiras a evaporar (15–30 min). Quem fica até o fim da festa é a base.' },
-  { t: 'Feromônios em perfume comprovadamente atraem outras pessoas.', v: false, det: 'Zero evidência científica em humanos. É papo de marketing — o que atrai é cheirar bem mesmo. 😏' },
-  { t: 'Se você não sente mais o próprio perfume, é porque ele já saiu.', v: false, det: 'Fadiga olfativa: seu nariz se acostuma e "desliga". Todo mundo ao redor continua sentindo.' },
-  { t: 'No calor o perfume projeta mais.', v: true, det: 'Calor acelera a evaporação: projeta mais e some mais rápido. No inverno, chama os encorpados. ☀️' },
-  { t: 'Borrifar pro alto e atravessar a "nuvem" é o jeito mais eficiente de aplicar.', v: false, det: 'Bonito no filme, mas a maior parte cai no chão. Direto na pele rende muito mais.' },
-  { t: 'O jasmim natural contém indol, molécula que também existe no cocô.', v: true, det: 'Em dose baixa, o indol dá o lado "carnal" dos florais brancos. A dose faz o veneno. 💩➡️🌸' },
-  { t: 'Almíscar animal ainda é o padrão nos perfumes de hoje.', v: false, det: 'O almíscar de veado foi substituído por versões sintéticas há décadas — bem-estar animal e custo.' },
-  { t: 'Perfume em tecido e cabelo costuma durar mais que na pele.', v: true, det: 'Fibras seguram as moléculas e não têm calor pra evaporar. Só cuidado: álcool resseca o cabelo e pode manchar tecido claro.' },
-  { t: 'Existe molécula com cheiro "de homem" e molécula "de mulher".', v: false, det: 'Divisão 100% cultural e de marketing. Lavanda já foi "feminina" e rosa já foi coisa de rei. 👑' },
-  { t: 'Cheirar café entre um teste e outro "reseta" o olfato.', v: false, det: 'Lenda de loja de shopping. Melhor: cheirar a dobra do próprio braço ou respirar ar puro uns segundos.' },
-  { t: 'Guardar o perfume na caixa, longe de luz e calor, prolonga a vida dele.', v: true, det: 'Luz e temperatura são os maiores inimigos do suco. A caixinha não é enfeite. 📦' },
+  { t: 'Esfregar um pulso no outro depois de borrifar ajuda o perfume a fixar.', v: false, det: 'A fricção esquenta a pele e acelera a evaporação das notas de topo. Borrifou? Deixa secar sozinho, confia. 🙌',
+    extra: 'O atrito também "amassa" a estrutura das moléculas mais delicadas e mistura o perfume com o óleo natural da pele antes da hora — resultado: a abertura some e o cheiro muda. O jeito certo é borrifar a 10–15 cm de distância e deixar secar naturalmente, sem tocar. O hábito de esfregar vem das nossas avós e é provavelmente o mito mais repetido da perfumaria.' },
+  { t: 'Guardar o perfume no banheiro é uma boa ideia.', v: false, det: 'Calor + vapor + luz = perfume morrendo antes da hora. O lugar dele é na caixinha, num canto fresco e escuro.',
+    extra: 'As variações de temperatura e umidade de cada banho quente quebram as moléculas aos poucos, num processo parecido com o que o sol faz. Um perfume bem guardado dura de 5 a 10 anos; no banheiro, pode azedar em 1 ou 2. Gaveta do quarto, dentro da caixa original, é a "adega" perfeita dos perfumes.' },
+  { t: 'Aplicar nos pontos de pulsação (pescoço, pulsos) ajuda a projetar o cheiro.', v: true, det: 'O calor da pele nesses pontos empurra as moléculas pro ar. Física a favor do seu cheiro. 🔥',
+    extra: 'A dica vem das perfumarias francesas do século XIX e a ciência confirma: onde o sangue passa perto da pele, a temperatura é maior e a evaporação é constante. Além de pescoço e pulsos, funcionam atrás das orelhas e na dobra do cotovelo. Bônus de especialista: borrifar no peito, por baixo da camisa, cria uma "reserva" que sobe aos poucos ao longo do dia.' },
+  { t: 'Parfum (extrait) tem mais óleo perfumado que um Eau de Toilette.', v: true, det: 'Extrait: ~20–40% de concentração. EDP: 15–20%. EDT: 5–15%. Por isso dura (e custa) mais.',
+    extra: 'Além da duração, a concentração muda o caráter: o mesmo perfume em extrait costuma ficar mais denso, escuro e próximo ao corpo, enquanto o EDT é mais leve e brilhante. Não existe "melhor ou pior" — existe a intensidade certa pra ocasião: EDT pro escritório e pro verão, extrait pra noite e pro frio.' },
+  { t: 'Perfume nunca estraga.', v: false, det: 'Oxida sim: o topo azeda e o líquido escurece — em geral depois de 3 a 5 anos mal guardado.',
+    extra: 'Os sinais de que oxidou: cheiro azedo ou metálico na abertura, cor mais escura que a original e borrifador "suando". As notas cítricas são sempre as primeiras a morrer. Detalhe curioso: frascos cheios duram mais que frascos pela metade, porque o verdadeiro inimigo é o oxigênio que fica dentro do vidro.' },
+  { t: 'O mesmo perfume pode cheirar diferente em cada pessoa.', v: true, det: 'pH, oleosidade, temperatura da pele e até dieta mudam a química. Perfume é dueto: metade é você. 🎭',
+    extra: 'É por isso que testar na própria pele antes de comprar é regra de ouro — o papelzinho da loja mostra o perfume "cru", não como ele fica em você. Dieta rica em especiarias, medicamentos, hormônios e até estresse alteram o resultado final. O perfume que ficou incrível no seu amigo pode ser só "ok" em você, e vice-versa.' },
+  { t: 'Pele hidratada segura o perfume por mais tempo.', v: true, det: 'Pele seca é tobogã de molécula. Hidratante sem cheiro antes de borrifar é o hack mais barato que existe.',
+    extra: 'A explicação é física: o hidratante cria uma camada oleosa que "segura" as moléculas do perfume e retarda a evaporação — a pele seca simplesmente não tem onde prendê-las. Algumas marcas vendem o hidratante da mesma linha do perfume, mas um creme neutro sem cheiro faz o mesmo trabalho por uma fração do preço.' },
+  { t: 'Quanto mais caro o perfume, melhor a fixação.', v: false, det: 'Preço paga marca, frasco e marketing. Fixação depende de concentração e composição — tem baratinho que dura o dia.',
+    extra: 'O que encarece um perfume: matérias-primas raras, frasco de designer, publicidade com celebridade e margem da marca. Fixação vem da concentração de óleo e das moléculas escolhidas — Ambroxan e almíscares sintéticos duram MUITO e são baratos. Não à toa, vários perfumes árabes de preço acessível superam designers famosos em duração.' },
+  { t: 'O oud vem de uma madeira infectada por fungo.', v: true, det: 'A árvore Aquilaria produz a resina perfumada justamente pra se defender da infecção. Ouro líquido literal. 🪵',
+    extra: 'Só cerca de 2% das árvores Aquilaria se infectam naturalmente — por isso o oud selvagem chega a custar mais que ouro, grama por grama. Hoje a maioria das plantações inocula o fungo de propósito pra produzir a resina, e boa parte dos "ouds" de perfumaria ocidental nem oud verdadeiro tem: são acordes sintéticos que imitam o cheiro.' },
+  { t: 'O âmbar-gris dos perfumes clássicos vem de baleia.', v: true, det: 'É uma secreção do intestino do cachalote que boia no mar por anos até virar ouro da perfumaria. Chique, né? 🐋',
+    extra: 'O cachalote expele essa massa cerosa, que flutua por anos no oceano sendo "curada" pelo sal e pelo sol até ganhar um cheiro doce, mineral e animal. Achar um pedaço na praia é ganhar na loteria: já houve achados vendidos por dezenas de milhares de dólares. Hoje a perfumaria usa quase só o substituto sintético, o Ambroxan.' },
+  { t: 'As notas de topo são as que duram mais na pele.', v: false, det: 'É o contrário: são as primeiras a evaporar (15–30 min). Quem fica até o fim da festa é a base.',
+    extra: 'Essa ordem de evaporação é o próprio design do perfume — a famosa "pirâmide olfativa": cítricos e ervas abrem o show, flores seguram o meio, madeiras e resinas fecham. Curiosidade: alguns perfumes modernos são "lineares" de propósito, cheirando praticamente igual do início ao fim, sem essa evolução.' },
+  { t: 'Feromônios em perfume comprovadamente atraem outras pessoas.', v: false, det: 'Zero evidência científica em humanos. É papo de marketing — o que atrai é cheirar bem mesmo. 😏',
+    extra: 'Humanos nem sequer têm o órgão vomeronasal funcional que os animais usam pra detectar feromônios. Os estudos que viraram manchete nos anos 90 nunca foram replicados com rigor científico. O efeito real de um bom perfume é psicológico: quem se sente cheiroso muda a postura e a confiança — e ISSO, sim, atrai.' },
+  { t: 'Se você não sente mais o próprio perfume, é porque ele já saiu.', v: false, det: 'Fadiga olfativa: seu nariz se acostuma e "desliga". Todo mundo ao redor continua sentindo.',
+    extra: 'O cérebro filtra cheiros constantes pra conseguir detectar novidades — é instinto de sobrevivência, o mesmo motivo de você não sentir o cheiro da sua própria casa. Cuidado com a armadilha: reaplicar porque "não sente mais" é como as pessoas acabam usando perfume demais. Truque: aplique na nuca, onde seu nariz não alcança o tempo todo.' },
+  { t: 'No calor o perfume projeta mais.', v: true, det: 'Calor acelera a evaporação: projeta mais e some mais rápido. No inverno, chama os encorpados. ☀️',
+    extra: 'Regra prática dos colecionadores: frescos, cítricos e aquáticos no verão; âmbar, baunilha, couro e especiarias no frio. No inverno, as moléculas pesadas evaporam devagar demais — por isso aquele amadeirado potente parece "mudo" num dia gelado, e o cítrico fresco desaparece em minutos no calor de 35 graus.' },
+  { t: 'Borrifar pro alto e atravessar a "nuvem" é o jeito mais eficiente de aplicar.', v: false, det: 'Bonito no filme, mas a maior parte cai no chão. Direto na pele rende muito mais.',
+    extra: 'Estilistas de cinema amam a cena, mas na prática 70–80% do produto vai pro chão e pros móveis. A nuvem só faz sentido pra distribuir uma névoa leve no cabelo. Pra pele, o eficiente é direto: 2 a 4 borrifadas a um palmo de distância nos pontos de calor rendem mais que 10 borrifadas na nuvem.' },
+  { t: 'O jasmim natural contém indol, molécula que também existe no cocô.', v: true, det: 'Em dose baixa, o indol dá o lado "carnal" dos florais brancos. A dose faz o veneno. 💩➡️🌸',
+    extra: 'Jasmim, tuberosa, flor de laranjeira e gardênia — todos os "florais brancos" têm indol natural. Em concentração alta, cheira a naftalina e esgoto; diluído, dá calor humano e sensualidade à flor. Os perfumistas chamam esse lado de "animálico", e é ele que separa um floral vivo e pulsante de um floral de amaciante.' },
+  { t: 'Almíscar animal ainda é o padrão nos perfumes de hoje.', v: false, det: 'O almíscar de veado foi substituído por versões sintéticas há décadas — bem-estar animal e custo.',
+    extra: 'O almíscar natural vinha de uma glândula do veado-almiscareiro, hoje espécie protegida por tratado internacional (CITES). Os "almíscares brancos" sintéticos são atualmente as moléculas mais produzidas de toda a perfumaria — estão em quase tudo, do perfume de nicho ao sabão em pó. Aquele cheiro de "roupa limpa"? É almíscar sintético.' },
+  { t: 'Perfume em tecido e cabelo costuma durar mais que na pele.', v: true, det: 'Fibras seguram as moléculas e não têm calor pra evaporar. Só cuidado: álcool resseca o cabelo e pode manchar tecido claro.',
+    extra: 'Não é à toa que provadores profissionais usam tiras de papel: fibras seguram cheiro por dias. No cabelo, o ideal é borrifar na escova antes de pentear ou usar "hair mists", que têm menos álcool. Em tecido, teste antes num canto escondido — alguns perfumes escuros mancham seda e roupas claras. Cachecol perfumado no inverno é clássico francês.' },
+  { t: 'Existe molécula com cheiro "de homem" e molécula "de mulher".', v: false, det: 'Divisão 100% cultural e de marketing. Lavanda já foi "feminina" e rosa já foi coisa de rei. 👑',
+    extra: 'Quimicamente não existe gênero em molécula — a divisão é convenção de marketing que muda por época e país. No Brasil, lavanda é "coisa de homem"; na Inglaterra vitoriana era perfume de dama. No Oriente Médio, homens usam rosa e oud há séculos. A perfumaria de nicho praticamente aboliu o rótulo: o cheiro é de quem gostar dele.' },
+  { t: 'Cheirar café entre um teste e outro "reseta" o olfato.', v: false, det: 'Lenda de loja de shopping. Melhor: cheirar a dobra do próprio braço ou respirar ar puro uns segundos.',
+    extra: 'O mito nasceu porque o aroma forte do café "distrai" o nariz — mas não reseta receptor nenhum, só adiciona mais um cheiro à confusão. Testes com provadores profissionais mostraram que respirar ar puro ou cheirar a própria pele neutra funciona melhor. Regra de ouro na loja: no máximo 3 ou 4 perfumes por visita — depois disso o nariz já era.' },
+  { t: 'Guardar o perfume na caixa, longe de luz e calor, prolonga a vida dele.', v: true, det: 'Luz e temperatura são os maiores inimigos do suco. A caixinha não é enfeite. 📦',
+    extra: 'Fabricantes estimam vida útil de 3 a 5 anos fora da caixa — e praticamente o dobro dentro dela. Luz UV é o pior inimigo: quebra as moléculas em semanas se o frasco viver na janela. Os frascos âmbar escuros existem justamente por isso. Colecionador raiz vai além e guarda os mais preciosos em adega de vinho, a 12–14 °C constantes.' },
 ];
 
 const vm = { rodada: 0, pontos: 0, streak: 0, cartas: [], atual: null, total: 10, respondido: false };
@@ -759,17 +824,18 @@ function vmResponder(disseVerdade) {
   const certo = disseVerdade === vm.atual.v;
   const rotulo = vm.atual.v ? '✅ VERDADE' : '❌ MITO';
   const fb = document.getElementById('vm-feedback');
+  let html;
   if (certo) {
     vm.streak++;
     const ganho = 100 + (vm.streak - 1) * 25;
     vm.pontos += ganho;
-    fb.innerHTML = `Acertou! É ${rotulo} · +${ganho} pts<span class="detalhe">${vm.atual.det}</span>`;
+    html = `Acertou! É ${rotulo} · +${ganho} pts<span class="detalhe">${vm.atual.det}</span>`;
   } else {
     vm.streak = 0;
-    fb.innerHTML = `Vacilou! Era ${rotulo}<span class="detalhe">${vm.atual.det}</span>`;
+    html = `Vacilou! Era ${rotulo}<span class="detalhe">${vm.atual.det}</span>`;
   }
   document.getElementById('vm-pontos').textContent = `${vm.pontos} pts`;
-  setTimeout(vmNovaRodada, 3000);
+  feedbackComProxima(fb, html, vm.atual.extra, vm.rodada >= vm.total, vmNovaRodada);
 }
 
 function vmFim() {
