@@ -36,7 +36,7 @@ LRA_ALVO = 11.0
 AR_INICIO = 0.4
 AR_FIM = 1.8
 FADE = 0.12
-PPM = 190             # palavras por minuto, referencia do QC
+PPM = 140             # palavras/min BRUTAS (antes do atempo), medidas no Livro 3
 TOLERANCIA_QC = 0.80  # abaixo de 80% do previsto, o bloco truncou
 
 ALBUM = "A Ultima Revolucao — Livro 3"

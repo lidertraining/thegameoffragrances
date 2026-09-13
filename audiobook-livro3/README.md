@@ -9,13 +9,13 @@ Os 123 blocos dos 6 capítulos foram narrados com a voz clonada do Caio
 
 | # | Capítulo | Blocos | Palavras | Estimativa |
 |---|---|---|---|---|
-| 1 | O Bilhete | 12 | 2.117 | ~11 min |
+| 1 | O Bilhete | 12 | 2.117 | ~13 min |
 | 2 | O Espelho | 13 | 2.364 | ~12 min |
 | 3 | A Mágica e o Motor | 24 | 4.155 | ~22 min |
 | 4 | O Placar | 24 | 3.603 | ~19 min |
 | 5 | A Primeira República | 21 | 3.245 | ~17 min |
 | 6 | A Espécie | 29 | 4.549 | ~24 min |
-| | **Total** | **123** | **21.389** | **~1h50** |
+| | **Total** | **123** | **21.389** | **~2h20** |
 
 Fora do audiobook, de propósito: capa, ficha de direitos, sumário e o
 apêndice *Notas e fontes* (bibliografia não se narra). Duas notas de revisão
