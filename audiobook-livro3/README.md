@@ -1,105 +1,105 @@
-# Audiobook — A Última Revolução, Livro 3
+# Audiobook — A Última Revolução, Livro 3: *A Primeira República*
 
-Tudo pronto para produzir. Falta só o manuscrito.
+**Estado: áudio gerado. Falta só montar.**
 
-**Voz:** Caio Loeben — Narrador · Higgsfield `d0d94c1c-e9c3-4d1c-afff-bb2839e487a7`
-(clone `element`) — **testado e respondendo em 13/09/2026.**
+Os 123 blocos dos 6 capítulos foram narrados com a voz clonada do Caio
+(Higgsfield · `d0d94c1c-e9c3-4d1c-afff-bb2839e487a7` · ElevenLabs) em
+13/09/2026. A URL de cada bloco está gravada no roteiro do capítulo, em
+`01-blocos/*.roteiro.json`. Custo: 342,75 créditos.
+
+| # | Capítulo | Blocos | Palavras | Estimativa |
+|---|---|---|---|---|
+| 1 | O Bilhete | 12 | 2.117 | ~11 min |
+| 2 | O Espelho | 13 | 2.364 | ~12 min |
+| 3 | A Mágica e o Motor | 24 | 4.155 | ~22 min |
+| 4 | O Placar | 24 | 3.603 | ~19 min |
+| 5 | A Primeira República | 21 | 3.245 | ~17 min |
+| 6 | A Espécie | 29 | 4.549 | ~24 min |
+| | **Total** | **123** | **21.389** | **~1h50** |
+
+Fora do audiobook, de propósito: capa, ficha de direitos, sumário e o
+apêndice *Notas e fontes* (bibliografia não se narra). Duas notas de revisão
+esquecidas no manuscrito (`(Livro 3 — v3 — revisão de estilo…)` no cap. 4 e
+`(Livro 3 — v7 — …)` no cap. 5) foram removidas do texto narrado.
 
 ---
 
-## Onde entra o livro
+## Para montar — na sua máquina
 
-Joga o manuscrito aqui:
-
-```
-00-fontes/
-```
-
-Aceita **.docx**, **.txt** ou **.md**. O `.docx` é o melhor — foi o formato
-dos Livros 1 e 2, e o extrator lê os capítulos direto dele.
-(PDF não: o texto sai com quebras de linha no meio das frases e estraga o
-fatiamento. Se só existir PDF, exporte para .docx no Word antes.)
-
----
-
-## Como roda
-
-### Aqui, comigo (eu faço)
-
-```
-1. extrair.py      manuscrito  ->  um arquivo por capítulo
-2. fatiar.py       capítulo    ->  blocos de ~180 palavras
-3. dramatização    aplico a Partitura v2, bloco a bloco
-4. normalizar.py   1822 -> "mil oitocentos e vinte e dois", CPI -> "C.P.I."
-5. Higgsfield      gero o áudio de cada bloco com a sua voz
-```
-
-No fim eu gravo a URL de cada bloco no roteiro e te entrego a pasta.
-
-### Na sua máquina (um comando)
+Precisa de Python 3.9+ e ffmpeg no PATH.
 
 ```bash
+# Windows:  winget install Gyan.FFmpeg    (abra um terminal novo depois)
+# macOS:    brew install ffmpeg
+
+cd audiobook-livro3
 python3 pipeline/produzir.py
 ```
 
-Ele baixa tudo, confere, monta e exporta os capítulos em `03-capitulos/`.
-Precisa de Python 3.9+ e ffmpeg no PATH — nada além disso.
+Um comando. Ele baixa os 123 blocos, confere cada um, cola com os respiros,
+aplica o ritmo, masteriza e exporta os 6 MP3 em `03-capitulos/`, com o
+`REGISTRO-PRODUCAO.md` do livro no fim. Uns 10 minutos.
 
-> **Por que a montagem não roda aqui:** a política de rede desta sessão
-> bloqueia o CDN do Higgsfield (`cloudfront.net`), então eu gero o áudio mas
-> não consigo baixar os arquivos. É a mesma divisão do Livro 2, onde a
-> montagem também foi no PC.
+**Se ele parar num bloco** dizendo `TRUNCOU?`, o motor cortou aquele bloco
+no meio. Me manda o número (ex.: "cap03 bloco 17") que eu regravo só ele e
+te devolvo a URL nova para colar no roteiro.
 
----
-
-## O que a montagem faz
-
-1. **Baixa** cada bloco e mede a duração
-2. **Confere** — bloco muito mais curto que o previsto significa que o TTS
-   truncou. Ele **para** e diz qual bloco regravar, em vez de entregar um
-   capítulo com um pedaço faltando
-3. **Cola** com o respiro que cada bloco pediu (0,9 / 1,4 / 2,2 s)
-4. **Acelera** +8% (`atempo=1.08`) — o ritmo dos Livros 1 e 2, ~190 ppm
-5. **Masteriza** em dois passos: −19 LUFS, pico −3 dBTP (dentro da faixa ACX)
-6. **Exporta** MP3 192 kbps / 44,1 kHz / mono, com ID3 de audiobook
+**Faça isso logo.** As URLs do Higgsfield são do CDN dele e não têm garantia
+de prazo — o Livro 1 vive só nesses links até hoje. Depois de montar, os MP3
+finais são seus; suba para o Drive ao lado do Livro 2.
 
 ---
 
-## O que melhorou desde o Livro 2
+## Como foi feito
 
-| | Livro 2 | Livro 3 |
-|---|---|---|
-| Pausa entre blocos | 0,9 s fixo | 0,9 / 1,4 / 2,2 s, escolhida bloco a bloco |
-| Volume entre capítulos | sem controle | −19 LUFS em todos, padrão ACX |
-| Bloco truncado | só se percebia ouvindo | detectado antes de montar |
-| Números e siglas | na mão | `normalizar.py` acha e propõe |
-| Pontas da faixa | corte seco | 0,4 s de ar na entrada, 1,8 s na saída, fades |
-| Metadados | nenhum | título, álbum, faixa, gênero Audiobook |
+```
+manuscrito .docx
+   │  extrair.py      capítulos pelo estilo Heading1; capa, sumário, apêndice e
+   │                  notas de revisão ficam de fora
+   ▼
+01-blocos/capNN.txt
+   │  fatiar.py       blocos de ~180 palavras, nunca partindo parágrafo;
+   │                  blocos curtos são reequilibrados com o vizinho
+   ▼
+capNN.roteiro.json
+   │  partitura.py    aplica a dramatização (capNN.partitura.txt) e PROVA que
+   │                  nenhuma palavra mudou — só pontuação, quebra e ênfase
+   │  normalizar.py   anos, números, siglas → grafia falável (texto_falado)
+   ▼
+Higgsfield          lotes.py monta lotes de 12; text2speech_v2 / elevenlabs
+   ▼
+montar.py           baixa · QC de truncamento · respiros por bloco · atempo 1.08
+                    · loudnorm −19 LUFS / −3 dBTP · fades · MP3 192k mono + ID3
+```
 
-O item do volume é o que o ouvinte mais sente: sem ele, cada capítulo sai num
-nível diferente e ele mexe no volume a cada faixa.
+O texto original de cada bloco fica em `texto`, intacto. O que foi para o
+motor está em `texto_falado`. A direção de cada bloco está em `direcao`.
+
+---
+
+## A dramatização
+
+Está em `PARTITURA-v2.md`. O que vale saber:
+
+- **Pausa entre blocos escolhida bloco a bloco** — 0,9 s (respiro), 1,4 s
+  (virada emocional), 2,2 s (corte de cena). No Livro 2 era fixo.
+- **Curva do capítulo**: confidência → construção → pico → pouso. Cada
+  capítulo abre baixo e perto, e o CAPS — no máximo 3 por capítulo — só
+  entra no pico.
+- **Pergunta retórica ganha silêncio depois**, para o ouvinte responder.
+- **Anáfora em linhas separadas**, para o motor subir o tom a cada retomada.
+- **Masterização a −19 LUFS** em todos os capítulos, padrão ACX — o ouvinte
+  não mexe no volume entre faixas.
 
 ---
 
 ## Estrutura
 
 ```
-00-fontes/        o manuscrito (entra aqui)
-01-blocos/        texto por capítulo + roteiro JSON de cada um
-02-brutos/        MP3 crus do Higgsfield, por capítulo
-03-capitulos/     os MP3 finais
-pipeline/         extrair · fatiar · normalizar · montar · produzir
+00-fontes/        o manuscrito (não vai para o git)
+01-blocos/        texto por capítulo, partitura e roteiro JSON com as URLs
+02-brutos/        MP3 crus baixados do Higgsfield (gerado na montagem)
+03-capitulos/     os 6 MP3 finais (gerado na montagem)
+pipeline/         extrair · fatiar · partitura · normalizar · lotes · montar · produzir
 PARTITURA-v2.md   o método de narração
 ```
-
-O roteiro JSON de cada capítulo guarda, por bloco: o **texto original**
-intacto, o **texto falado** com as marcas, a **direção**, a **pausa** e a
-**URL** do áudio. Regravar um bloco só mexe naquele bloco.
-
----
-
-## Custo
-
-0,3 crédito por bloco curto medido no teste. Os Livros 1 e 2 ficaram em
-~330 créditos o livro inteiro. Saldo hoje: **3.000 créditos** (plano ultra).
-Sobra folga para regravar o que for preciso.

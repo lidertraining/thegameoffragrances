@@ -41,11 +41,19 @@ PADROES_SECAO = re.compile(
 
 def texto_do_docx(caminho):
     """Devolve a lista de paragrafos de um .docx, na ordem."""
+    return [texto for _, texto in paragrafos_do_docx(caminho)]
+
+
+def paragrafos_do_docx(caminho):
+    """Devolve [(estilo, texto)] por paragrafo. Estilo e o pStyle do Word
+    ("Heading1" marca capitulo no manuscrito do Livro 3)."""
     with zipfile.ZipFile(caminho) as z:
         xml = z.read("word/document.xml")
     raiz = ElementTree.fromstring(xml)
     paragrafos = []
     for p in raiz.iter(f"{W}p"):
+        estilo = p.find(f"{W}pPr/{W}pStyle")
+        estilo = estilo.get(f"{W}val", "") if estilo is not None else ""
         pedacos = []
         for no in p.iter():
             if no.tag == f"{W}t":
@@ -54,7 +62,7 @@ def texto_do_docx(caminho):
                 pedacos.append(" ")
         linha = "".join(pedacos).strip()
         if linha:
-            paragrafos.append(linha)
+            paragrafos.append((estilo, linha))
     return paragrafos
 
 
@@ -75,6 +83,17 @@ def limpar(linha):
     linha = re.sub(r"\.\.\.", "…", linha)          # reticencias como um caractere
     linha = re.sub(r"[ \t]+", " ", linha)
     return linha.strip()
+
+
+# Nota de revisao esquecida no manuscrito, entre parenteses, no estilo
+# "(Livro 3 — v7 — revisao de estilo, 05/09/2026 — ...)". Nunca vai para o audio.
+NOTA_EDITORIAL = re.compile(
+    r"^\(\s*Livro\s+\d\s*[—–-]\s*v\d+\b.*\)\s*$", re.I | re.S
+)
+
+
+def e_nota_editorial(linha):
+    return bool(NOTA_EDITORIAL.match(linha))
 
 
 def e_titulo(linha):
@@ -99,20 +118,40 @@ def e_titulo(linha):
     return None
 
 
-def separar_capitulos(paragrafos):
+def separar_capitulos(paragrafos, notas_removidas=None):
+    """`paragrafos` e uma lista de textos ou de (estilo, texto).
+
+    Se algum paragrafo vier com estilo Heading1, ele e a unica marca de
+    capitulo que conta — e tudo antes do primeiro Heading1 (capa, ficha
+    de direitos, sumario) fica de fora, porque nao se narra.
+    """
+    pares = [p if isinstance(p, tuple) else ("", p) for p in paragrafos]
+    tem_heading = any(estilo == "Heading1" for estilo, _ in pares)
+    if tem_heading:
+        primeiro = next(i for i, (e, _) in enumerate(pares) if e == "Heading1")
+        pares = pares[primeiro:]
+
     capitulos = []
     atual = {"numero": None, "titulo": "Abertura", "paragrafos": []}
-    for bruto in paragrafos:
+    for estilo, bruto in pares:
         linha = limpar(bruto)
         if not linha:
             continue
-        achado = e_titulo(linha)
+        if e_nota_editorial(linha):
+            if notas_removidas is not None:
+                notas_removidas.append((atual["titulo"], linha))
+            continue
+        if tem_heading:
+            achado = (None, "") if estilo == "Heading1" else None
+        else:
+            achado = e_titulo(linha)
         if achado is not None:
             numero, titulo = achado
             # Titulo vazio ("CAPITULO 3" sozinho): o proximo paragrafo e o nome.
             if atual["paragrafos"] or capitulos:
                 capitulos.append(atual)
-            atual = {"numero": numero, "titulo": titulo or "", "paragrafos": []}
+            atual = {"numero": numero, "titulo": titulo or "", "paragrafos": [],
+                     "cabecalho": linha}
             continue
         if not atual["titulo"]:
             atual["titulo"] = linha.rstrip(".")
@@ -149,14 +188,33 @@ def main():
         return 1
 
     if origem.suffix.lower() == ".docx":
-        paragrafos = texto_do_docx(origem)
+        paragrafos = paragrafos_do_docx(origem)
     elif origem.suffix.lower() in (".txt", ".md", ".markdown"):
         paragrafos = texto_do_txt(origem)
     else:
         print(f"formato nao suportado: {origem.suffix} (use .docx, .txt ou .md)")
         return 1
 
-    capitulos = separar_capitulos(paragrafos)
+    notas = []
+    capitulos = separar_capitulos(paragrafos, notas_removidas=notas)
+
+    # Apendice de notas e fontes e leitura de referencia, nao de ouvido:
+    # fica fora do audiobook a menos que o Caio peca (--com-apendice).
+    if "--com-apendice" not in sys.argv:
+        fora = [c for c in capitulos
+                if re.match(r"^ap[eê]ndice", c.get("cabecalho", "") + " " + c["titulo"], re.I)
+                or re.match(r"^ap[eê]ndice", c["titulo"], re.I)]
+        capitulos = [c for c in capitulos if c not in fora]
+        for i, cap in enumerate(capitulos, start=1):
+            cap["indice"] = i
+        for c in fora:
+            print(f"fora do audiobook: {c['titulo']} ({c['palavras']} palavras) — use --com-apendice para incluir")
+
+    if notas:
+        print(f"\n{len(notas)} nota(s) de revisao removida(s) do texto narrado:")
+        for onde, nota in notas:
+            print(f"  [{onde}] {nota[:120]}{'…' if len(nota) > 120 else ''}")
+        print()
     total = sum(c["palavras"] for c in capitulos)
 
     horas = total / 190 / 60

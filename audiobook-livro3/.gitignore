@@ -1,5 +1,8 @@
-# O manuscrito e o audio nao vao para o repositorio.
+# O manuscrito, o texto fatiado/dramatizado e o audio NAO vao para o
+# repositorio: o repo e publico e o livro ainda nao foi publicado.
+# Esses arquivos sao entregues ao Caio em privado (zip + Drive).
 00-fontes/*
+01-blocos/*
 02-brutos/*
 03-capitulos/*
 !*/.gitkeep

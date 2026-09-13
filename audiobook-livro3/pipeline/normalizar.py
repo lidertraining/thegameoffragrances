@@ -31,12 +31,15 @@ CENTENAS = ["", "cento", "duzentos", "trezentos", "quatrocentos", "quinhentos",
             "seiscentos", "setecentos", "oitocentos", "novecentos"]
 
 # Siglas que o motor precisa soletrar, com a grafia pontuada que forca isso.
+# So as que o brasileiro soletra. PIB, ONU, SUS, OTAN se falam como palavra
+# e o motor ja acerta — ficam de fora de proposito.
 SIGLAS = {
-    "CPI": "C.P.I.", "ONU": "O.N.U.", "STF": "S.T.F.", "STJ": "S.T.J.",
-    "TSE": "T.S.E.", "PIB": "P.I.B.", "CPF": "C.P.F.", "CNPJ": "C.N.P.J.",
-    "PEC": "P.E.C.", "MP": "M.P.", "TCU": "T.C.U.", "OAB": "O.A.B.",
-    "IBGE": "I.B.G.E.", "BNDES": "B.N.D.E.S.", "FGTS": "F.G.T.S.",
-    "INSS": "I.N.S.S.", "SUS": "sus", "EUA": "Estados Unidos",
+    "CPI": "C.P.I.", "STF": "S.T.F.", "STJ": "S.T.J.", "TSE": "T.S.E.",
+    "CPF": "C.P.F.", "CNPJ": "C.N.P.J.", "PEC": "P.E.C.", "TCU": "T.C.U.",
+    "OAB": "O.A.B.", "IBGE": "I.B.G.E.", "BNDES": "B.N.D.E.S.",
+    "FGTS": "F.G.T.S.", "INSS": "I.N.S.S.", "IPTU": "I.P.T.U.",
+    "IPVA": "I.P.V.A.", "FMI": "F.M.I.", "EUA": "Estados Unidos",
+    "ONG": "O.N.G.", "ONGs": "O.N.G.s", "IA": "I.A.", "PT": "P.T.", "PL": "P.L.", "QI": "Q.I.",
 }
 
 ROMANOS = {"I": 1, "V": 5, "X": 10, "L": 50, "C": 100, "D": 500, "M": 1000}
