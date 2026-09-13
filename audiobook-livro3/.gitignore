@@ -1,0 +1,6 @@
+# O manuscrito e o audio nao vao para o repositorio.
+00-fontes/*
+02-brutos/*
+03-capitulos/*
+!*/.gitkeep
+__pycache__/
